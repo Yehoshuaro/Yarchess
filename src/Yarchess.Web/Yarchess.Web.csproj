@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+  <PropertyGroup>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TrimMode>full</TrimMode>
+    <!-- Smaller download: drop runtime features the page does not use -->
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <DebuggerSupport>false</DebuggerSupport>
+    <EventSourceSupport>false</EventSourceSupport>
+    <MetadataUpdaterSupport>false</MetadataUpdaterSupport>
+    <HttpActivityPropagationSupport>false</HttpActivityPropagationSupport>
+    <BlazorEnableTimeZoneSupport>false</BlazorEnableTimeZoneSupport>
+    <InvariantTimezone>true</InvariantTimezone>
+    <ServiceWorkerAssetsManifest>service-worker-assets.js</ServiceWorkerAssetsManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.16" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Yarchess.Core\Yarchess.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- data/ is the single source; compiled in, so no copies and no requests at startup -->
+    <EmbeddedResource Include="..\..\data\profile.json" LogicalName="data/profile.json" />
+    <EmbeddedResource Include="..\..\data\book.json" LogicalName="data/book.json" />
+    <EmbeddedResource Include="..\..\data\yarchess.json" LogicalName="data/yarchess.json" />
+    <Content Include="..\..\THIRD-PARTY.txt" Link="wwwroot\THIRD-PARTY.txt" CopyToPublishDirectory="PreserveNewest" CopyToOutputDirectory="Never" />
+    <ServiceWorker Include="wwwroot\service-worker.js" PublishedContent="wwwroot\service-worker.published.js" />
+  </ItemGroup>
+</Project>

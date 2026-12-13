@@ -1,0 +1,15 @@
+bin/
+obj/
+games/
+tools/stockfish/
+data/raw/
+*.user
+.vs/
+.idea/
+src/Yarchess.Web/wwwroot/stockfish/
+out/
+pkg/
+local/
+*.pgn
+*.csv
+*.zip

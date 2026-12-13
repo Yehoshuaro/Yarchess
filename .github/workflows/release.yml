@@ -1,0 +1,51 @@
+name: release
+on:
+  push: { tags: ['v*'] }
+permissions: { contents: write }
+env:
+  SF_TAG: sf_17.1
+  SF_ASSET: stockfish-windows-x86-64-avx2.zip
+  SF_SHA256: 92a77f8d8116b4331696eeb7b232bd03db30d6641a6ce1be1759478b8931d28b
+jobs:
+  windows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet test tests/Yarchess.Tests -c Release
+      - name: yarchess.exe (self-contained, win-x64)
+        run: >
+          dotnet publish src/Yarchess.Cli -c Release -r win-x64 --self-contained
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o pkg
+      - name: Stockfish 17.1, official build, unmodified (GPL-3.0)
+        run: |
+          curl -fsSL "https://github.com/official-stockfish/Stockfish/releases/download/$SF_TAG/$SF_ASSET" -o sf.zip
+          echo "$SF_SHA256  sf.zip" | sha256sum -c -
+          mkdir -p pkg/tools && unzip -q sf.zip -d pkg/tools
+          cp pkg/tools/stockfish/Copying.txt pkg/tools/stockfish/AUTHORS pkg/
+          cat > pkg/SOURCE.txt <<TXT
+          Stockfish in tools/stockfish is the official $SF_TAG build ($SF_ASSET), unmodified, GPL-3.0.
+          Its complete source code is included in tools/stockfish/src and available at:
+            https://github.com/official-stockfish/Stockfish/tree/$SF_TAG
+          The website uses stockfish.js 19.0.2 (GPL-3.0): https://github.com/nmrugg/stockfish.js
+          Yarchess source code: https://github.com/${{ github.repository }}/tree/${{ github.ref_name }}
+          TXT
+      - name: Data, licenses, archive
+        run: |
+          mkdir -p pkg/data && cp data/profile.json data/book.json data/yarchess.json pkg/data/
+          cp LICENSE THIRD-PARTY.txt pkg/
+          rm -f pkg/*.pdb pkg/*.xml
+          (cd pkg && zip -qr "../yarchess-${{ github.ref_name }}-win-x64.zip" .)
+      - name: Publish release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release create "${{ github.ref_name }}" "yarchess-${{ github.ref_name }}-win-x64.zip" --title "Yarchess ${{ github.ref_name }}" --notes "$(cat <<'MD'
+          Windows x64: unzip and run `yarchess.exe play` or connect `yarchess.exe` to a UCI chess GUI.
+
+          Bundled: official Stockfish 17.1 (GPL-3.0), unmodified, with its license, authors and source code
+          (`tools/stockfish`, source tag: https://github.com/official-stockfish/Stockfish/tree/sf_17.1).
+          The website uses stockfish.js 19.0.2 (GPL-3.0): https://github.com/nmrugg/stockfish.js.
+          Yarchess is not affiliated with or endorsed by the Stockfish project. See THIRD-PARTY.txt.
+          MD
+          )"

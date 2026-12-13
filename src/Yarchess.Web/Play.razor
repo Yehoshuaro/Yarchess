@@ -1,0 +1,138 @@
+@implements IAsyncDisposable
+
+<div class="topbar">
+    <div class="topbar-in">
+        <span class="logo">Yarchess</span>
+        <span class="score">Счёт @MyTotal : @BotTotal · @history.Count @GameExport.Plural(history.Count, "партия", "партии", "партий")</span>
+    </div>
+</div>
+
+<div class="page">
+    <section class="board-col">
+        @PlayerBar(top: true)
+        <div class="board-wrap">
+            <div @ref="boardEl" class="board"></div>
+            @if (promo != null)
+            {
+                <div class="promo">
+                    <div class="promo-box cg-wrap">
+                        @foreach (var p in "qrbn")
+                        {
+                            var piece = p;
+                            <button @onclick="() => Promote(piece)"><piece class="@PieceName(piece) @(HumanWhite ? "white" : "black")"></piece></button>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+        @PlayerBar(top: false)
+    </section>
+
+    <section class="side">
+        <div class="box">
+            <div class="tcs">
+                @foreach (var t in TimeControl.All)
+                {
+                    var id = t.Id;
+                    <button class="tc @(newTc == id ? "on" : "")" @onclick="() => newTc = id">
+                        <span class="tc-time">@t.Short</span><span class="tc-name">@t.Label</span>
+                    </button>
+                }
+            </div>
+            <div class="row">
+                <span class="row-label">Цвет</span>
+                <select @bind="newColor">
+                    @foreach (var (val, text) in Colors) { <option value="@val">@text</option> }
+                </select>
+            </div>
+            <button class="play" @onclick="StartNew" disabled="@(!loaded)">Играть</button>
+            @if (session is { IsOver: false } cur && cur.Game.San.Count >= 2) { <div class="note">Текущая партия будет засчитана как поражение</div> }
+        </div>
+
+        <div class="box">
+            <div class="status @StatusClass">@status</div>
+            <div class="moves" @ref="movesEl">
+                @if (session is { } gs)
+                {
+                    var san = gs.Game.San;
+                    for (int i = 0; i < san.Count; i += 2)
+                    {
+                        var n = i;
+                        <div class="mrow">
+                            <span class="num">@(n / 2 + 1).</span>
+                            <span class="@Cls(n)">@san[n]</span>
+                            <span class="@Cls(n + 1)">@(n + 1 < san.Count ? san[n + 1] : "")</span>
+                        </div>
+                    }
+                }
+            </div>
+            <div class="tools">
+                <button @onclick="Takeback" disabled="@(!CanTakeback)" title="Взять ход назад">Назад</button>
+                <button @onclick="Flip" title="Развернуть доску">Развернуть</button>
+                <button @onclick="Resign" disabled="@(!Ongoing || session!.Game.Uci.Count == 0)">Сдаться</button>
+                <button @onclick="DownloadCurrent" disabled="@(session is not { Game.San.Count: > 0 })">PGN</button>
+            </div>
+        </div>
+
+        <div class="box">
+            <div class="box-head">
+                <span>Партии</span>
+                @if (history.Count > 0)
+                {
+                    <span class="links">
+                        <button class="link" @onclick="DownloadAll">PGN</button>
+                        <button class="link" @onclick="DownloadReport">CSV</button>
+                        <button class="link danger" @onclick="ClearHistory">@(clearArmed ? "точно?" : "очистить")</button>
+                    </span>
+                }
+            </div>
+            @if (history.Count == 0)
+            {
+                <div class="note">Здесь появятся сыгранные партии</div>
+            }
+            else
+            {
+                <div class="games">
+                    @foreach (var g in Enumerable.Reverse(history))
+                    {
+                        var sg = g;
+                        <div class="game" @onclick="() => DownloadOne(sg)" title="Скачать PGN">
+                            <span class="res @ResultCls(sg)">@ResultMark(sg)</span>
+                            <span class="g-main">@(sg.HumanWhite ? "Белыми" : "Чёрными") · @GameExport.TimeControlShort(sg) · @((sg.Plies + 1) / 2) ход.</span>
+                            <span class="g-date">@sg.Date</span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <p class="about">
+            Бот собран из моих партий на chess.com: те же дебюты, тот же атакующий стиль.
+            Можно сыграть просто так. Пока бот думает, можно ставить премув.
+        </p>
+    </section>
+</div>
+
+<footer>
+    <div>Бот смоделирован по партиям автора.</div>
+    <div class="fine">Powered by Stockfish, GPL-3.0 · <a href="THIRD-PARTY.txt" target="_blank" rel="noopener">third-party licenses</a></div>
+</footer>
+
+@code {
+    RenderFragment PlayerBar(bool top) => __builder =>
+    {
+        bool sideWhite = top ? !orientationWhite : orientationWhite;
+        bool isBot = sideWhite != HumanWhite;
+        long ms = Remaining(sideWhite);
+        bool active = ClockActive(sideWhite);
+        <div class="pbar">
+            <span class="avatar @(isBot ? "bot" : "")">@(isBot ? "Y" : "Я")</span>
+            <span class="pname">@(isBot ? "Yarchess" : "Вы")</span>
+            @if (isBot && thinking) { <span class="think">думает…</span> }
+            @if (ShownControl.Timed)
+            {
+                <span class="clock @(active ? "active" : "") @(active && ms < 10000 ? "low" : "")">@GameExport.FormatClock(ms)</span>
+            }
+        </div>
+    };
+}

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#1e1e1e" />
+    <title>Yarchess</title>
+    <base href="/" />
+    <script>
+        // GitHub Pages serves the site under /<repo>/; set the base before anything else loads.
+        (function () {
+            var seg = location.pathname.split('/')[1];
+            if (location.hostname.endsWith('.github.io') && seg) document.querySelector('base').href = '/' + seg + '/';
+        })();
+    </script>
+    <link rel="preload" id="webassembly" />
+    <link rel="stylesheet" href="lib/chessground/chessground.base.css" />
+    <link rel="stylesheet" href="lib/chessground/chessground.cburnett.css" />
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>" />
+    <script type="importmap"></script>
+</head>
+<body>
+    <div id="app">
+        <div class="boot">
+            <div class="boot-title">Yarchess</div>
+            <div class="boot-bar"><div class="boot-fill"></div></div>
+            <div class="boot-pct"></div>
+        </div>
+    </div>
+    <div id="blazor-error-ui">Произошла ошибка. <a href="." class="reload">Перезагрузить страницу</a> <span class="dismiss">✕</span></div>
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+    <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' });</script>
+</body>
+</html>

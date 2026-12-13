@@ -1,0 +1,11 @@
+Yarchess is licensed under GPL-3.0 (see LICENSE). It uses:
+
+chessground 9.2.1 (board UI), GPL-3.0, by the lichess.org team
+  https://github.com/lichess-org/chessground (bundled in src/Yarchess.Web/wwwroot/lib/chessground)
+cburnett chess pieces, CC BY-SA 3.0, by Colin M.L. Burnett (in chessground.cburnett.css)
+  https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces
+stockfish.js 19.0.2 (Stockfish compiled to WebAssembly, used on the website), GPL-3.0, by Nathan Rugg
+  https://github.com/nmrugg/stockfish.js  (npm package "stockfish", version 19.0.2)
+Stockfish 17.1 (native engine in release archives), GPL-3.0, by the Stockfish developers
+  https://github.com/official-stockfish/Stockfish/tree/sf_17.1
+Yarchess is not affiliated with or endorsed by the Stockfish or lichess projects.

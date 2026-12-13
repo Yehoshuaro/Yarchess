@@ -1,0 +1,32 @@
+name: pages
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet workload install wasm-tools
+      - run: dotnet test Yarchess.sln -c Release
+      - name: Stockfish WASM (GPL-3.0, downloaded, not stored in git)
+        run: bash scripts/get-web-engine.sh
+      - run: dotnet publish src/Yarchess.Web -c Release -o out
+      # index.html sets its own <base> at runtime, so it stays byte-identical to the service-worker manifest.
+      - run: |
+          cp out/wwwroot/index.html out/wwwroot/404.html
+          touch out/wwwroot/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: out/wwwroot }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.deployment.outputs.page_url }}" }
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

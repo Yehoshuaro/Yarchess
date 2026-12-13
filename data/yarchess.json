@@ -1,0 +1,40 @@
+{
+  // Имена игрока в PGN для build-book/stats.
+  "players": ["Me"],
+  "level": "prime",
+  "depth": 12,
+  "multiPv": 8,
+  "bookMaxPly": 20,
+  "bookExponent": 0.8,
+  "openingFullmoves": 12,
+  "endgameMaterial": 30,
+  "weights": {
+    // атака
+    "check": 0.8, "capture": 0.4, "discoveredCheck": 1.0, "kingZone": 0.4,
+    "kingAttack": 0.18, "pawnStorm": 0.3, "sacrifice": 1.0, "sacrificeMaxLoss": 50,
+    "counterattackBelow": -80, "counterattackMultiplier": 1.8,
+    // структура и привычки
+    "longCastle": 3.5, "shortCastle": -0.8, "earlyQueen": 0, "doubledPawn": -1.5, "retreat": -0.35,
+    // точность (базовые, переопределяются контролем времени ниже)
+    "mateFindProbability": 0.95, "mateFindMaxMoves": 3,
+    "sigmaMin": 12, "sigmaFactor": 0.6, "cplScale": 1.0, "cplOffset": 30,
+    "blunderWinDrop": 10, "blunderScale": 1.4, "openingBlunders": false, "openingMaxLoss": 40,
+    "styleScale": 1.0,
+    // издевательский режим: при перевесе от +6 бот собирает фигуры, ставит лишних ферзей и не спешит матовать
+    "trollAbove": 600, "trollCapture": 0.8, "trollPromotion": 1.5, "trollMateFactor": 0.4
+  },
+  // Сила по контролю времени. Чем медленнее партия, тем глубже счёт и меньше ошибок.
+  "timeControls": {
+    "bullet":    { "depth": 10, "multiPv": 6, "cplScale": 1.0,  "cplOffset": 44, "blunderScale": 3.5 },
+    "blitz":     { "depth": 12, "multiPv": 8, "cplScale": 1.0,  "cplOffset": 36.5, "blunderScale": 1.7, "openingMaxLoss": 35 },
+    "rapid":     { "depth": 12, "multiPv": 8, "cplScale": 1.0,  "cplOffset": 39, "blunderScale": 1.2, "openingMaxLoss": 30,
+                   // ходы 1-12 вдвое быстрее, 13-25 как обычно, с 26-го дольше и глубже (+2 при запасе >= половины базового времени)
+                   "richTimeShare": 0.5,
+                   "timeCurve": [
+                     { "fromMove": 1,  "timeFactor": 0.5 },
+                     { "fromMove": 13, "timeFactor": 1.0 },
+                     { "fromMove": 26, "timeFactor": 1.3, "depthBonus": 1, "richDepthBonus": 2 } ] },
+    "unlimited": { "depth": 14, "multiPv": 6, "cplScale": 1.2,  "cplOffset": 42, "blunderScale": 1.6, "openingMaxLoss": 25,
+                   "mateFindProbability": 1.0, "mateFindMaxMoves": 5 }
+  }
+}
